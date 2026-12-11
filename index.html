@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шахматный анализатор</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #171b24;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+main {
+  max-width: 500px;
+  margin: auto;
+}
+textarea {
+  width: 100%;
+  min-height: 115px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+button {
+  background: #76a65b;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 20px;
+  margin: 12px 0;
+  font-size: 16px;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(90vw, 400px);
+  margin: 20px auto;
+  border: 3px solid #ddd;
+}
+.square {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(22px, 8vw, 42px);
+}
+.light { background: #eee; color: #222; }
+.dark { background: #769656; color: #111; }
+a { color: #a9d98b; }
+</style>
+</head>
+<body>
+<main>
+<h1>♟ Шахматный анализатор</h1>
+<p>Вставь FEN-позицию, чтобы посмотреть её на доске.</p>
+
+<textarea id="fen">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+<br>
+<button onclick="showBoard()">Показать позицию</button>
+<div id="board"></div>
+<p id="status"></p>
+<button onclick="analyze()">Открыть анализ Stockfish</button>
+<p><small>Инструмент предназначен для изучения позиций и разбора завершённых партий, а не для подсказок во время игры.</small></p>
+</main>
+
+<script>
+const pieces = {
+  K:"♔", Q:"♕", R:"♖", B:"♗", N:"♘", P:"♙",
+  k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟"
+};
+
+function showBoard() {
+  const fen = document.getElementById("fen").value.trim();
+  const placement = fen.split(" ")[0];
+  const rows = placement.split("/");
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  if (rows.length !== 8) {
+    document.getElementById("status").textContent =
+      "Проверь FEN: должно быть 8 рядов.";
+    return;
+  }
+
+  for (let r = 0; r < 8; r++) {
+    let cells = [];
+    for (const ch of rows[r]) {
+      if (/[1-8]/.test(ch)) {
+        for (let i = 0; i < Number(ch); i++) cells.push("");
+      } else if (pieces[ch]) {
+        cells.push(pieces[ch]);
+      } else {
+        document.getElementById("status").textContent =
+          "Некорректный символ в FEN.";
+        board.innerHTML = "";
+        return;
+      }
+    }
+
+    if (cells.length !== 8) {
+      document.getElementById("status").textContent =
+        "В каждом ряду должно быть 8 клеток.";
+      board.innerHTML = "";
+      return;
+    }
+
+    cells.forEach((piece, c) => {
+      const square = document.createElement("div");
+      square.className = "square " + ((r + c) % 2 ? "dark" : "light");
+      square.textContent = piece;
+      board.appendChild(square);
+    });
+  }
+  document.getElementById("status").textContent =
+    "Позиция отображена. Проверь её перед анализом.";
+}
+
+function analyze() {
+  const fen = document.getElementById("fen").value.trim();
+  if (!fen.includes(" ")) {
+    document.getElementById("status").textContent =
+      "Введи корректную FEN-позицию.";
+    return;
+  }
+  window.open(
+    "https://lichess.org/analysis?fen=" + encodeURIComponent(fen),
+    "_blank"
+  );
+}
+
+showBoard();
+</script>
+</body>
+</html>
